@@ -1,15 +1,29 @@
-
 # Car Maintenance Tracker
 
 A relational database project for **CSC 370: Database Systems** at the University of Victoria.
 
 Tracks vehicle owners, vehicles, work orders, service jobs, parts, technicians, service appointments, inventory, and recommended maintenance schedules.
 
+## Repository Structure
+
+```text
+CSC370/
+├── diagrams/       # ER diagrams
+├── docs/           # Project documentation and earlier sprint work
+├── sql/            # Database creation, sample data and queries
+├── tests/          # Integrity tests
+├── sprints/
+│   ├── sprint3/    # SQL scripts and evidence for the four completed goals
+│   └── sprint4/    # Hypothetical planning
+└── README.md
+```
+
 ## Files
 
 - **`kickoff_goals.md`** – Initial project goals.
 - **`sprint2_goals.md`** – Sprint 2 goals and implementation notes.
 - **`sprint3_goals.md`** – Sprint 3 goals.
+- **[`sprint4_goals.md`](sprints/sprint4/sprint4_goals.md)** – Hypothetical Sprint 4 plan.
 - **`conceptual_erd.png`** – Conceptual ER diagram.
 - **`erd.png`** – Relational ER diagram.
 - **`schema.md`** – Tables, keys, attributes, and examples.
@@ -33,6 +47,17 @@ Tracks vehicle owners, vehicles, work orders, service jobs, parts, technicians, 
    - Test 7 adds a technician, verifies the service job cost, and rolls back the change.
 
 **Note:** `database.sql` deletes and recreates the database, removing existing data.
+
+### Sprint 3 Testing
+
+After setting up the sample database, use the SQL scripts in `sprints/sprint3/`:
+
+1. **Goal 1:** Run the original query plans using `EXPLAIN`, create the proposed indexes, and compare the new plans. Use a fresh database if the indexes already exist.
+2. **Goal 2:** Run `01_commit.sql`, `02_rollback.sql`, and `03_consistency.sql` in order against the sample data. The negative-stock test is expected to fail; manually execute `ROLLBACK` if the transaction remains open. Reset the sample data before repeating the sequence.
+3. **Goal 3:** Create the restricted receptionist test account using an administrative connection, then connect as the receptionist to test permissions. Run the grant/revoke statements as an administrator and the permission tests as the restricted user. Use a local test password rather than committing credentials to GitHub.
+4. **Goal 4:** Run `maintenance_status.sql` against the sample data. The query uses a fixed evaluation date of December 4, 2026, to reproduce the four test scenarios.
+
+Use a local test database for these demonstrations. The Sprint 3 evidence files show the results obtained during testing.
 
 ## Sprint 1 Feedback and Improvements
 
@@ -58,18 +83,70 @@ It was also confirmed that the existing `ServiceJob` structure, ERD implementati
 - Expanded integrity testing to verify new constraints, inventory updates, and maintenance cost calculations.
 - Documented the adjustment to Goal 4, where maintenance status is evaluated manually rather than automatically calculated.
 
+## Sprint 3 Updates
+
+All four planned goals were completed without adding new tables to the existing database.
+
+### Goal 1 — Query Performance
+
+- Used `EXPLAIN` to compare two existing queries before and after adding indexes.
+- Added a composite index on `JobPart(service_job_id, quantity, unit_cost)` to support maintenance cost calculations using a covering index.
+- Added a composite index on `WorkOrder(vehicle_id, service_date)` to support retrieval of the latest service record without a separate filesort in the tested query plan.
+- Compared execution plans rather than claiming a measurable runtime improvement on the small sample database.
+
+### Goal 2 — ACID Transactions
+
+- Used transactions to record part usage and decrease inventory quantities together.
+- Verified that `COMMIT` saved both changes and that `ROLLBACK` restored both values.
+- Tested the inventory constraint by attempting to reduce stock below zero. MySQL rejected the update, and the transaction was rolled back manually.
+
+### Goal 3 — Basic Database Security
+
+- Created a restricted receptionist account with read-only access for the tested inventory operations.
+- Verified that a permitted `SELECT` succeeded and an unauthorized `UPDATE` was rejected.
+- Used `GRANT` and `REVOKE` to demonstrate that update permissions could be added and removed.
+
+### Goal 4 — Automated Maintenance Evaluation
+
+- Extended the maintenance queries to retrieve the latest service record and calculate kilometres and months since maintenance.
+- Used `CASE` and `TIMESTAMPDIFF` to automatically classify maintenance status.
+- Verified all four planned scenarios: not due, due by kilometres, due by time, and no service history. Both due scenarios return `Due` in the query output.
+
+## Sprint 4 Planning (Hypothetical)
+
+If I were to continue the project for another semester, I would focus on three larger improvements:
+
+- Develop a web-based application so users can interact with the database without writing SQL.
+- Automate the maintenance process from appointment booking to completed work orders, inventory updates and invoicing.
+- Predict upcoming maintenance and inventory requirements using historical data and driving patterns.
+
+The full plan is available in [sprint4_goals.md](sprints/sprint4/sprint4_goals.md). These goals are hypothetical and have not been implemented.
+
 ## Known Limitations
 
 - **Odometer validation:** The database does not enforce that a `WorkOrder` odometer reading is less than or equal to the `Vehicle` current odometer. This requires additional validation across tables.
-- **Maintenance evaluation:** The queries retrieve the most recent service record, kilometres driven, and recommended maintenance intervals, but determining whether maintenance is due still requires manual interpretation. Automatic status calculation is planned for Sprint 3.
-- **Inventory updates:** Inventory quantities are currently adjusted manually rather than automatically when parts are assigned to service jobs. Transaction-based updates are planned for Sprint 3.
+- **Maintenance evaluation:** Automated classification was verified for four selected scenarios; all schedules and exact interval boundaries have not been tested.
+- **Inventory updates:** Transaction-based updates have been demonstrated using SQL scripts, but are not automatically triggered by an application. Error handling and concurrent transactions have not been tested.
+- **Query performance:** Index improvements were evaluated through execution plans on a small dataset, not large-scale runtime benchmarks.
+- **Security and usability:** The restricted user tests demonstrate basic permissions, but the project does not yet have a complete role-based application or graphical interface.
+
+## AI Usage During Sprint 3
+
+During Sprint 3, I used ChatGPT to help translate the database concepts covered in lectures into practical MySQL code for my project. Topics such as ACID transactions, query execution and database security were introduced through their underlying concepts, but I needed additional guidance on how to apply them to my own database using SQL.
+
+For example, I understood the purpose of atomicity and consistency, but used ChatGPT to help structure transactions that recorded part usage and updated inventory together using `START TRANSACTION`, `COMMIT` and `ROLLBACK`. ChatGPT also helped me understand `EXPLAIN` output, identify possible indexes, write permission statements using `GRANT` and `REVOKE`, and develop the maintenance evaluation query using date calculations and conditional logic.
+
+ChatGPT assisted with generating and revising SQL scripts, suggesting test cases, troubleshooting errors, interpreting query results, and drafting the evidence documents, README and hypothetical Sprint 4 plan. I ran the SQL in MySQL Workbench, checked the actual results against the expected outcomes, and worked through the tests to understand how the code related to the concepts taught in CSC 370. For example, I verified that a rollback restored inventory and part usage, that unauthorized updates were rejected, and that the maintenance query correctly classified the four planned scenarios.
+
+The main purpose of using AI was to bridge the gap between understanding the theory and applying it to a working database. The testing helped me see how the concepts behave in practice rather than relying solely on the generated code.
 
 ## References & Tools
 
 - **CSC 370 course materials** – Database design and SQL concepts.
 - **Lucidchart** – ER diagrams.
 - **MySQL Workbench** – Database implementation and testing.
-- **ChatGPT (OpenAI)** – Assisted with explaining database concepts, reviewing SQL and schema design, suggesting integrity tests, and drafting documentation. I reviewed these suggestions, executed the SQL in MySQL Workbench, and checked results against expected outcomes to support my understanding of the course material.
+- **MySQL Reference Manual** – References for practical SQL implementation: [EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html), [multiple-column indexes](https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html), [transaction statements](https://dev.mysql.com/doc/refman/8.4/en/commit.html), [GRANT](https://dev.mysql.com/doc/refman/8.4/en/grant.html), [REVOKE](https://dev.mysql.com/doc/refman/8.4/en/revoke.html), and [date and time functions](https://dev.mysql.com/doc/refman/8.4/en/date-and-time-functions.html).
+- **ChatGPT (OpenAI)** – Assisted with explaining database concepts, reviewing SQL and schema design, generating and revising SQL, suggesting tests, and drafting documentation. See the AI Usage During Sprint 3 section for details.
 
 ## Author
 
