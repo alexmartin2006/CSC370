@@ -22,7 +22,7 @@ SELECT
     ServiceAppointment.notes
 FROM ServiceAppointment
 WHERE ServiceAppointment.status = 'Scheduled'
-    AND ServiceAppointment.appointment_datetime >= '2026-11-07'
+    AND ServiceAppointment.appointment_datetime >= CURRENT_DATE()
 ORDER BY ServiceAppointment.appointment_datetime;
 
 -- Return all parts and their inventory information (Goal 2 - Sprint 2)
