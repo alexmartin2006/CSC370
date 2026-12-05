@@ -151,6 +151,7 @@ The main purpose of using AI was to bridge the gap between understanding the the
 
 - **CSC 370 course materials** – Database design and SQL concepts.
 - **Lucidchart** – ER diagrams.
+- **Canva** – Used to design and create the Sprint 3 evidence slides and presentation materials.
 - **MySQL Workbench** – Database implementation and testing.
 - **MySQL Reference Manual** – References for practical SQL implementation: [EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html), [multiple-column indexes](https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html), [transaction statements](https://dev.mysql.com/doc/refman/8.4/en/commit.html), [GRANT](https://dev.mysql.com/doc/refman/8.4/en/grant.html), [REVOKE](https://dev.mysql.com/doc/refman/8.4/en/revoke.html), and [date and time functions](https://dev.mysql.com/doc/refman/8.4/en/date-and-time-functions.html), and [foreign-key constraints](https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html).
 - **ChatGPT (OpenAI)** – Assisted with explaining database concepts, reviewing SQL and schema design, generating and revising SQL, suggesting tests, and drafting documentation. See the AI Usage During Sprint 3 section for details.
