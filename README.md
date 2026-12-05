@@ -9,7 +9,7 @@ Tracks vehicle owners, vehicles, work orders, service jobs, parts, technicians, 
 ```text
 CSC370/
 ├── diagrams/       # ER diagrams
-├── docs/           # Project documentation and earlier sprint work
+├── docs/           # Schema and BCNF documentation
 ├── sql/            # Database creation, sample data and queries
 ├── tests/          # Integrity tests
 ├── sprints/
@@ -20,9 +20,7 @@ CSC370/
 
 ## Files
 
-- **`kickoff_goals.md`** – Initial project goals.
-- **`sprint2_goals.md`** – Sprint 2 goals and implementation notes.
-- **`sprint3_goals.md`** – Sprint 3 goals.
+- **[`sprint3_goals.md`](sprints/sprint3/sprint3_goals.md)** – Sprint 3 goals.
 - **[`sprint4_goals.md`](sprints/sprint4/sprint4_goals.md)** – Hypothetical Sprint 4 plan.
 - **`conceptual_erd.png`** – Conceptual ER diagram.
 - **`erd.png`** – Relational ER diagram.
@@ -33,7 +31,6 @@ CSC370/
 - **`queries.sql`** – Service appointment and inventory queries.
 - **`advanced_queries.sql`** – Maintenance cost analysis and maintenance evaluation.
 - **`integrity_tests.sql`** – Sprint 2 constraint and functionality tests.
-- **`Sprint2_Success_Criteria_Evidence.md`** – Maps Sprint 2 success criteria to implementation evidence and expected results.
 
 ## Running the Project
 
@@ -66,7 +63,7 @@ Following Sprint 1, I reviewed the TA's feedback and made several improvements t
 - **Manufacturer uniqueness:** Added `UNIQUE` to `Make.make_name` to prevent duplicate manufacturers.
 - **Model uniqueness:** Added `UNIQUE (make_id, model_name)` to prevent duplicate model names under the same manufacturer while allowing different manufacturers to use the same model name.
 - **Part identification:** Added `UNIQUE (manufacturer, part_number)` to prevent duplicate parts from the same manufacturer while allowing different manufacturers to use identical part numbers.
-- **Deletion behaviour:** Reviewed the foreign-key relationships and decided to retain MySQL's default restrictive deletion behaviour rather than explicitly adding `ON DELETE RESTRICT`, since it produces the same result for the existing relationships.
+- **Deletion behaviour:** Reviewed the foreign-key relationships and initially retained MySQL's default restrictive deletion behaviour. Following Sprint 2 feedback, explicit `ON DELETE RESTRICT` clauses were added to the foreign keys.
 
 One suggestion remains a documented limitation:
 
@@ -82,6 +79,16 @@ It was also confirmed that the existing `ServiceJob` structure, ERD implementati
 - Added Advanced SQL queries to calculate maintenance costs and evaluate recommended service intervals.
 - Expanded integrity testing to verify new constraints, inventory updates, and maintenance cost calculations.
 - Documented the adjustment to Goal 4, where maintenance status is evaluated manually rather than automatically calculated.
+
+## Sprint 2 Feedback and Improvements
+
+Following the Sprint 2 feedback, I made the following changes during Sprint 3:
+
+- **Foreign-key deletion behaviour:** Added explicit `ON DELETE RESTRICT` clauses to all foreign keys in `sql/database.sql`. This preserves the existing restrictive behaviour and prevents deletion of referenced records, protecting maintenance history. The updated DDL still needs to be tested in MySQL.
+- **ERD consistency:** Renamed the conceptual ERD relationships `Uses`, `PerformedBy`, and `Recommends` to `JobPart`, `JobTechnician`, and `ScheduleService`, respectively, to match the relational schema and DDL.
+- **Automated maintenance evaluation:** Addressed the previous limitation by using `TIMESTAMPDIFF` and `CASE` to calculate elapsed months and determine maintenance status. All four planned scenarios were verified during Sprint 3.
+
+The feedback also identified opportunities to replace the fixed date in the upcoming appointments query with `CURRENT_DATE()`, test a labour-only service job, and show the total cost before and after adding a technician. These improvements have not yet been verified. The cost queries already calculate parts, service job, work order and vehicle totals; further demonstration and manual verification against the current sample data would strengthen the evidence.
 
 ## Sprint 3 Updates
 
@@ -136,7 +143,7 @@ During Sprint 3, I used ChatGPT to help translate the database concepts covered 
 
 For example, I understood the purpose of atomicity and consistency, but used ChatGPT to help structure transactions that recorded part usage and updated inventory together using `START TRANSACTION`, `COMMIT` and `ROLLBACK`. ChatGPT also helped me understand `EXPLAIN` output, identify possible indexes, write permission statements using `GRANT` and `REVOKE`, and develop the maintenance evaluation query using date calculations and conditional logic.
 
-ChatGPT assisted with generating and revising SQL scripts, suggesting test cases, troubleshooting errors, interpreting query results, and drafting the evidence documents, README and hypothetical Sprint 4 plan. I ran the SQL in MySQL Workbench, checked the actual results against the expected outcomes, and worked through the tests to understand how the code related to the concepts taught in CSC 370. For example, I verified that a rollback restored inventory and part usage, that unauthorized updates were rejected, and that the maintenance query correctly classified the four planned scenarios.
+ChatGPT assisted with generating and revising SQL scripts (including explicit foreign-key deletion clauses following TA feedback), suggesting test cases, troubleshooting errors, interpreting query results, and drafting the evidence documents, README and hypothetical Sprint 4 plan. I ran the SQL in MySQL Workbench, checked the actual results against the expected outcomes, and worked through the tests to understand how the code related to the concepts taught in CSC 370. For example, I verified that a rollback restored inventory and part usage, that unauthorized updates were rejected, and that the maintenance query correctly classified the four planned scenarios.
 
 The main purpose of using AI was to bridge the gap between understanding the theory and applying it to a working database. The testing helped me see how the concepts behave in practice rather than relying solely on the generated code.
 
@@ -145,7 +152,7 @@ The main purpose of using AI was to bridge the gap between understanding the the
 - **CSC 370 course materials** – Database design and SQL concepts.
 - **Lucidchart** – ER diagrams.
 - **MySQL Workbench** – Database implementation and testing.
-- **MySQL Reference Manual** – References for practical SQL implementation: [EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html), [multiple-column indexes](https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html), [transaction statements](https://dev.mysql.com/doc/refman/8.4/en/commit.html), [GRANT](https://dev.mysql.com/doc/refman/8.4/en/grant.html), [REVOKE](https://dev.mysql.com/doc/refman/8.4/en/revoke.html), and [date and time functions](https://dev.mysql.com/doc/refman/8.4/en/date-and-time-functions.html).
+- **MySQL Reference Manual** – References for practical SQL implementation: [EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html), [multiple-column indexes](https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html), [transaction statements](https://dev.mysql.com/doc/refman/8.4/en/commit.html), [GRANT](https://dev.mysql.com/doc/refman/8.4/en/grant.html), [REVOKE](https://dev.mysql.com/doc/refman/8.4/en/revoke.html), and [date and time functions](https://dev.mysql.com/doc/refman/8.4/en/date-and-time-functions.html), and [foreign-key constraints](https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html).
 - **ChatGPT (OpenAI)** – Assisted with explaining database concepts, reviewing SQL and schema design, generating and revising SQL, suggesting tests, and drafting documentation. See the AI Usage During Sprint 3 section for details.
 
 ## Author
