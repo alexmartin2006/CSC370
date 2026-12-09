@@ -4,7 +4,7 @@
 
 Throughout the previous three sprints, I developed a database capable of managing vehicles, maintenance history, appointments, technicians, inventory, maintenance costs, and upcoming service requirements.
 
-If I were to continue this project for another semester, I would like to develop it into something that could realistically be used by an automotive repair shop or individual vehicle owners. Rather than continuing to focus solely on the database, I would like to explore how the database could be integrated into a larger software application.
+If I were to continue this project for another semester, I would like to develop it into something that could realistically be used by an automotive repair shop or individual vehicle owners. Rather than continuing to focus solely on the database, I would like to explore how the database could be integrated into a larger software application. The following goals are hypothetical and have not been implemented.
 
 ## Goal 1 — Develop a Web-Based Application
 
@@ -25,7 +25,14 @@ I would also like to expand on the database security implemented in Sprint 3 by 
 
 I have limited experience developing complete web applications, so a significant part of this goal would involve learning how a website communicates with a database and how the different components of an application work together.
 
-I would evaluate the application by testing whether someone with no SQL experience could successfully use it to perform common maintenance-related tasks.
+**Success criteria:**
+
+- Develop at least five functional web pages connected to the existing MySQL database.
+- Allow users to add vehicles, book appointments, record maintenance, and view inventory without writing SQL.
+- Implement three different account types: customers, mechanics, and receptionists.
+- Test at least two permitted and two restricted operations for each account type.
+- Have at least three people without SQL experience test the application and provide feedback.
+- Verify that changes made through the website are correctly reflected in the database.
 
 ## Goal 2 — Automate the Maintenance Process
 
@@ -47,7 +54,14 @@ This would build on the transactions developed in Sprint 3. I would like to furt
 
 I would also like to investigate how the system would handle multiple employees using the database at the same time and how it could recover from unexpected failures.
 
-To evaluate this improvement, I would test the entire process from booking an appointment to completing maintenance and verify that all the relevant information is updated correctly.
+**Success criteria:**
+
+- Demonstrate a complete maintenance process from booking an appointment to generating an invoice.
+- Automatically update inventory, maintenance costs, vehicle service history, and upcoming maintenance requirements.
+- Test at least three scenarios: successful maintenance completion, insufficient inventory, and a failed database operation.
+- Simulate two employees attempting to use the same inventory simultaneously.
+- Verify that failed transactions do not leave incomplete or inconsistent records.
+- Test whether committed maintenance records are preserved following a simulated database failure and recovery in a separate test environment.
 
 ## Goal 3 — Predict Upcoming Maintenance and Inventory Requirements
 
@@ -71,4 +85,11 @@ Initially, I would use historical averages and existing SQL functionality to mak
 
 With a larger amount of historical data, I would also like to apply the indexing and query optimization concepts learned in CSC 370 to improve the performance of these predictions.
 
-I could evaluate the effectiveness of the predictions by comparing them against historical data and determining how accurately the system predicts future maintenance and inventory requirements.
+**Success criteria:**
+
+- Generate estimated maintenance dates for at least ten vehicles using historical odometer readings and maintenance records.
+- Predict future inventory requirements for at least five commonly used replacement parts.
+- Compare predictions against historical records that were not used to generate the predictions.
+- Calculate the average absolute prediction error in days for maintenance dates and in units for parts demand.
+- Compare the execution plans and execution times of at least two forecasting queries before and after indexing.
+- Explain the limitations of the forecasting methods and identify opportunities for improvement.
